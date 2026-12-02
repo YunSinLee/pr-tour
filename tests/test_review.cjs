@@ -310,7 +310,7 @@ test('invalid stored data cannot execute or prevent the reader from loading', as
     assert.match(await page.locator('#review-storage').textContent(), /unavailable/);
     await page.locator('#review-close').click();
     await page.locator('#next').click();
-    assert.match(await page.locator('#progress-text').textContent(), /03/);
+    assert.equal(await page.locator('#progress-text').textContent(), 'Step 3/8');
   });
 });
 

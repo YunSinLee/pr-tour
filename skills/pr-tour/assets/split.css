@@ -2,6 +2,7 @@
 .code-actions{max-width:100%;min-width:0}.code-menu{flex-wrap:wrap;min-width:0}
 .diff-view-control select{font:inherit;color:var(--ink);background:white;border:1px solid #d9e2ef;border-radius:5px;padding:3px 6px}
 .diff-table[data-view=split]{width:100%;min-width:680px;table-layout:fixed}
+body[data-wrap=true] .diff-table[data-view=split]{min-width:100%}
 .diff-table[data-view=split] col.line-column{width:56px}
 .diff-table[data-view=split] .code-cell{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-right:12px}
 .diff-table[data-view=split] .line{width:56px;max-width:56px;padding:0 6px;position:relative}

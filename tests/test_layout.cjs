@@ -169,7 +169,7 @@ test('invalid or blocked browser storage does not break offline resizing', async
     await withGuide('en', async page => {
       const initial = await widths(page);
       close(initial.sidebar, 218, 'safe default sidebar');
-      close(initial.guide, 326, 'safe default guide');
+      close(initial.guide, 400, 'safe default guide');
       await drag(page, '#pane-resizer', 150);
       close((await widths(page)).guide, initial.guide + 150, 'resizing works');
       await page.locator('#pane-resizer').press('Enter');

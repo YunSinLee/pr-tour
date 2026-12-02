@@ -1,5 +1,7 @@
 # Reading reliability evidence
 
+The subsequent [desktop/mobile task review](usability-followup.md) adds independent critique assessments, normal EN/KO reading tasks, desktop and mobile before/after captures, and implemented navigation/keyboard/readability improvements. The single-context limitations below describe the initial pass; the follow-up records its own procedure and limits separately.
+
 ## Scope and original state
 
 Started from `95a634f42fc655bcb89f652d2a734c32a61952ae` on an isolated Orca branch. Remote: https://github.com/YunSinLee/pr-tour.git. The original checkout at `/Users/iyunsin/Documents/ChatGPT/pr-files-changed-guide` was clean on main; no open PRs existed. No original files, user changes, global skills or settings were modified. No deployment or merge is part of this work.

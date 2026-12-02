@@ -142,15 +142,16 @@ SOFTWARE.
   <aside class="guide" id="guide" aria-label="현재 구간 설명과 리뷰 포인트"></aside>
   <div class="pane-resizer" id="pane-resizer" role="separator" tabindex="0" aria-orientation="vertical" aria-label="설명 영역 너비" aria-controls="guide"></div>
   <section class="code-pane" id="code-pane" aria-label="현재 파일의 변경 코드와 생략 구간">
-    <div class="filebar"><div class="filebar-top"><span class="file-symbol" aria-hidden="true">⌘</span><h2 class="file-path" id="file-path"></h2></div><div class="filebar-bottom"><div class="file-stats"><span id="file-added" class="plus"></span><span id="file-removed" class="minus"></span><span id="context-state">변경 구간</span><span class="legend-focus"><i aria-hidden="true"></i>현재 읽는 줄</span></div><a class="external" id="source-link" target="_blank" rel="noopener noreferrer">이 커밋의 원본 코드 ↗</a></div><p class="code-hint">점선이 있는 이름을 누르면 정의가 열립니다. · 생략된 코드는 아래에서 펼칠 수 있습니다.</p></div>
-    <div class="code-tools"><div class="focus-label"><strong id="focus-lines"></strong><span id="focus-title"></span></div><div class="code-actions"><button type="button" class="focus-back reader-control" id="show-guide">설명 보기</button><button type="button" class="focus-back reader-control" id="expand-code" aria-pressed="false">크게 보기</button><button type="button" class="focus-back reader-control" id="code-menu-toggle" aria-label="코드 도구" aria-expanded="false" aria-controls="code-menu">⋯</button><div class="code-menu" id="code-menu" role="group" aria-label="코드 도구"><label class="diff-view-control" for="diff-view">비교 방식<select id="diff-view"><option value="unified">한 줄 보기</option><option value="split">좌우 비교</option></select></label><button type="button" class="focus-back" id="review-add">코멘트 추가</button><button type="button" class="focus-back reader-control" id="review-menu-open" aria-haspopup="dialog">코멘트 (0)</button><button type="button" class="focus-back" id="show-context" aria-pressed="false">전체 파일 보기</button><button type="button" class="focus-back wrap-control" id="wrap-code" aria-pressed="false">줄바꿈</button><button type="button" class="focus-back" id="focus-back">강조한 줄로 이동 ↓</button><a class="external reader-control" id="mobile-source-link" target="_blank" rel="noopener noreferrer">이 커밋의 원본 코드 ↗</a><p class="menu-hint reader-control">점선이 있는 이름을 누르면 정의가 열립니다. · 생략된 코드는 아래에서 펼칠 수 있습니다.</p></div></div></div>
+    <div class="filebar"><div class="filebar-top"><span class="file-symbol" aria-hidden="true">⌘</span><h2 class="file-path" id="file-path"></h2><button type="button" class="focus-back wrap-control" id="wrap-code" aria-pressed="false">줄바꿈</button></div><div class="filebar-bottom"><div class="file-stats"><span id="file-added" class="plus"></span><span id="file-removed" class="minus"></span><span id="context-state">변경 구간</span><span class="legend-focus"><i aria-hidden="true"></i>현재 읽는 줄</span></div><a class="external" id="source-link" target="_blank" rel="noopener noreferrer">이 커밋의 원본 코드 ↗</a></div><p class="code-hint">점선이 있는 이름을 누르면 정의가 열립니다. · 생략된 코드는 아래에서 펼칠 수 있습니다.</p></div>
+    <div class="code-tools"><div class="focus-label"><strong id="focus-lines"></strong><span id="focus-title"></span></div><div class="code-actions"><button type="button" class="focus-back reader-control" id="show-guide">설명 보기</button><button type="button" class="focus-back reader-control" id="expand-code" aria-pressed="false">크게 보기</button><button type="button" class="focus-back reader-control" id="code-menu-toggle" aria-label="코드 도구" aria-expanded="false" aria-controls="code-menu">⋯</button><div class="code-menu" id="code-menu" role="group" aria-label="코드 도구"><label class="diff-view-control" for="diff-view">비교 방식<select id="diff-view"><option value="unified">한 줄 보기</option><option value="split">좌우 비교</option></select></label><button type="button" class="focus-back" id="review-add">코멘트 추가</button><button type="button" class="focus-back reader-control" id="review-menu-open" aria-haspopup="dialog">코멘트 (0)</button><button type="button" class="focus-back" id="show-context" aria-pressed="false">전체 파일 보기</button><button type="button" class="focus-back" id="focus-back">강조한 줄로 이동 ↓</button><a class="external reader-control" id="mobile-source-link" target="_blank" rel="noopener noreferrer">이 커밋의 원본 코드 ↗</a><p class="menu-hint reader-control">점선이 있는 이름을 누르면 정의가 열립니다. · 생략된 코드는 아래에서 펼칠 수 있습니다.</p></div></div></div>
     <div id="review-selection" class="review-selection" hidden><span id="review-selection-label" role="status"></span><button type="button" id="review-write" disabled>메모 쓰기</button><button type="button" id="review-cancel-selection">선택 취소</button></div>
     <div class="diff-scroll" id="diff-scroll" tabindex="0" aria-label="코드 diff, 세로 및 가로로 스크롤 가능"><table class="diff-table"><caption class="sr-only" id="diff-caption"></caption><colgroup><col class="line-column"><col class="line-column"><col class="sign-column"><col></colgroup><thead class="sr-only"><tr><th>이전 줄</th><th>변경 후 줄</th><th>변경</th><th>코드</th></tr></thead><tbody id="diff-body"></tbody></table></div>
   </section>
 </main>
 <footer class="bottom-bar"><div class="snapshot-note">__TOTAL_FILES__개 파일 · <span class="plus">+__ADDITIONS__</span> <span class="minus">−__DELETIONS__</span><br>__DATE__ · __SHORT_HEAD__</div><div class="navigation"><button type="button" class="nav-control" id="previous">← 이전</button><div class="progress-area"><div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div><span class="progress-text" id="progress-text"></span><span class="next-title" id="next-title"></span></div><button type="button" class="nav-control primary" id="next">다음 →</button></div></footer>
+<p class="sr-only" id="line-keyboard-help">방향키로 줄과 변경 전·후를 이동하고 Enter로 줄을 선택합니다. 두 줄을 선택하면 범위가 됩니다.</p>
 <div class="status-live" id="status-live" role="status" aria-live="polite"></div>
-<dialog id="definition-dialog" class="definition-dialog" aria-labelledby="definition-title" aria-describedby="definition-description"><div class="definition-header"><div class="definition-top"><h2 id="definition-title"></h2><div class="definition-actions"><button type="button" class="focus-back" id="definition-back" hidden>← 이전 정의</button><button type="button" class="focus-back" id="definition-close" autofocus>닫기 ×</button></div></div><p class="definition-description" id="definition-description"></p><div class="definition-meta"><span id="definition-location"></span><a id="definition-source" target="_blank" rel="noopener noreferrer">이 커밋의 원본 ↗</a></div></div><div id="definition-code" class="definition-code" tabindex="0" aria-label="정의 코드"><table><colgroup><col class="line-column"><col></colgroup><tbody id="definition-body"></tbody></table></div><div class="definition-footer"><span id="definition-version">PR 커밋 __SHORT_HEAD__</span> 기준 · 점선 이름으로 관련 정의를 이어서 볼 수 있습니다.<span class="desktop-hint"> · Esc로 닫기</span></div></dialog>
+<dialog id="definition-dialog" class="definition-dialog" aria-labelledby="definition-title" aria-describedby="definition-description"><div class="definition-header"><div class="definition-top"><h2 id="definition-title"></h2><div class="definition-actions"><button type="button" class="focus-back" id="definition-wrap" aria-pressed="false">줄바꿈</button><button type="button" class="focus-back" id="definition-back" hidden>← 이전 정의</button><button type="button" class="focus-back" id="definition-close" autofocus>닫기 ×</button></div></div><p class="definition-description" id="definition-description"></p><div class="definition-meta"><span id="definition-location"></span><a id="definition-source" target="_blank" rel="noopener noreferrer">이 커밋의 원본 ↗</a></div></div><div id="definition-code" class="definition-code" tabindex="0" aria-label="정의 코드"><table><colgroup><col class="line-column"><col></colgroup><tbody id="definition-body"></tbody></table></div><div class="definition-footer"><span id="definition-version">PR 커밋 __SHORT_HEAD__</span> 기준 · 점선 이름으로 관련 정의를 이어서 볼 수 있습니다.<span class="desktop-hint"> · Esc로 닫기</span></div></dialog>
 <dialog id="review-dialog" class="review-dialog" aria-labelledby="review-title">
 <header class="review-header"><h2 id="review-title">리뷰 코멘트</h2><button type="button" id="review-close" autofocus>닫기 ×</button></header>
 <div class="review-content">
@@ -190,18 +191,21 @@ SOFTWARE.
   let diffView = 'unified';
   try { if (localStorage.getItem('pr-tour.diff-view') === 'split') diffView = 'split'; } catch {}
   const contextStates = new Map();
+  const readingStates = new Map();
   const highlightedFiles = new Set();
   const highlightedDefinitions = new Set();
   const definitionHistory = [];
+  let definitionTrigger = null;
   const layoutStorageKey = 'pr-tour.layout';
   const mobileQuery = window.matchMedia('(max-width:850px), (max-width:950px) and (max-height:500px)');
   let mobilePane = 'guide';
   let codeExpanded = false;
   let codeMenuOpen = false;
   let pendingFocus = false;
-  const paneScroll = {guide: 0, code: 0, left: 0};
+  const paneScroll = {guide: 0, code: 0, left: 0, anchor: null};
   let paneSizing = null;
   let focusScrollFrame = 0;
+  let focusRevision = 0;
 
   let savedLayout = 'code-last';
   try { savedLayout = localStorage.getItem(layoutStorageKey) || savedLayout; } catch {}
@@ -229,13 +233,20 @@ SOFTWARE.
     applyMobileView();
   });
   applyMobileView();
-  el('wrap-code').addEventListener('click', () => {
+  function toggleWrap() {
     const anchor = captureCodePosition();
+    const definition = el('definition-code');
+    const definitionRow = [...el('definition-body').rows].find(row => row.getBoundingClientRect().bottom > definition.getBoundingClientRect().top);
+    const definitionOffset = definitionRow?.getBoundingClientRect().top - definition.getBoundingClientRect().top;
     const wrap = el('wrap-code').getAttribute('aria-pressed') !== 'true';
     document.body.dataset.wrap = String(wrap);
     el('wrap-code').setAttribute('aria-pressed', String(wrap));
+    el('definition-wrap').setAttribute('aria-pressed', String(wrap));
     restoreCodePosition(anchor);
-  });
+    if (definitionRow) definition.scrollTop += definitionRow.getBoundingClientRect().top - definition.getBoundingClientRect().top - definitionOffset;
+  }
+  el('wrap-code').addEventListener('click', toggleWrap);
+  el('definition-wrap').addEventListener('click', toggleWrap);
   el('layout-select').addEventListener('change', event => {
     const layout = setLayout(event.target.value);
     try { localStorage.setItem(layoutStorageKey, layout); } catch {}
@@ -285,6 +296,9 @@ SOFTWARE.
     }
   });
   el('definition-close').addEventListener('click', () => el('definition-dialog').close());
+  el('definition-dialog').addEventListener('close', () => {
+    if (!el('definition-dialog').open && definitionTrigger?.isConnected) definitionTrigger.focus({preventScroll:true});
+  });
   el('definition-back').addEventListener('click', () => {
     definitionHistory.pop();
     renderDefinition(definitionHistory[definitionHistory.length - 1]);
@@ -301,6 +315,7 @@ SOFTWARE.
     if (!el('code-pane').hidden) {
       paneScroll.code = el('diff-scroll').scrollTop;
       paneScroll.left = el('diff-scroll').scrollLeft;
+      paneScroll.anchor = captureCodePosition();
     }
   }
 
@@ -470,8 +485,9 @@ SOFTWARE.
     });
   }
 
-  function chooseStep(index, noteIndex = 0) {
+  function chooseStep(index, noteIndex) {
     if (index < 0 || index >= steps.length) return;
+    if (index === current && noteIndex === undefined) return;
     // Render immediately so repeated taps navigate from the newly selected point.
     if (location.hash !== `#${steps[index].id}`) location.hash = steps[index].id;
     renderStep(index, noteIndex);
@@ -500,7 +516,7 @@ SOFTWARE.
     el('next').textContent = codeMode ? '다음 코드 →' : '다음 →';
     el('previous').disabled = position === 1;
     el('next').disabled = position === total;
-    el('progress-text').textContent = `${String(position).padStart(2, '0')} / ${total}`;
+    el('progress-text').textContent = codeMode ? `코드 ${position}/${total}` : `단계 ${position}/${total}`;
     el('progress-text').setAttribute('aria-label', codeMode ? `코드 포인트 ${position} / ${total}` : `읽는 구간 ${position} / ${total}`);
     el('progress-fill').style.width = `${position / total * 100}%`;
     el('next-title').textContent = steps[current + 1] ? `다음 · ${steps[current + 1].title}` : '모든 변경 파일을 따라왔습니다.';
@@ -514,11 +530,19 @@ SOFTWARE.
     renderStep(index < 0 ? 0 : index);
   }
 
-  function renderStep(index, noteIndex = 0) {
+  function renderStep(index, noteIndex) {
+    if (current >= 0 && current !== index) {
+      savePaneScroll();
+      readingStates.set(current, {note: activeNote, scroll: {...paneScroll}, range: focusedRange,
+        title: el('focus-title').textContent, pending: pendingFocus});
+    }
+    const saved = noteIndex === undefined && readingStates.get(index);
     cancelFocusScroll();
     review?.cancelSelection();
     setCodeMenu(false);
     current = index;
+    paneScroll.code = 0;
+    paneScroll.anchor = null;
     const step = steps[index];
     document.title = `${index + 1}. ${step.title} · PR #__PR_NUMBER__ 읽기 가이드`;
     document.querySelectorAll('.nav-step').forEach(button => {
@@ -529,9 +553,35 @@ SOFTWARE.
     el('step-select').value = String(index);
     renderFile(step.file);
     renderGuide(step, index);
-    focusNote(noteIndex);
+    focusNote(noteIndex ?? saved?.note ?? 0);
+    const revision = focusRevision;
     el('guide').scrollTop = 0;
     paneScroll.guide = 0;
+    if (saved) {
+      // Run after the note's initial positioning. A later explicit comment or
+      // note navigation still wins; stale callbacks never reposition another step.
+      requestAnimationFrame(() => {
+        if (current !== index || focusRevision !== revision) return;
+        pendingFocus = saved.pending && el('code-pane').hidden;
+        Object.assign(paneScroll, saved.scroll);
+        if (saved.range) {
+          focusedRange = saved.range;
+          markFocus();
+          el('focus-lines').textContent = lineLabel(saved.range);
+          el('focus-title').textContent = saved.title;
+          el('focus-title').title = saved.title;
+          el('source-link').href = sourceUrl(saved.range.side === 'left' ? data.files[step.file].oldPath : step.file, saved.range.start, saved.range.end, saved.range.side);
+          el('mobile-source-link').href = el('source-link').href;
+        }
+        el('guide').scrollTop = saved.scroll.guide;
+        if (!saved.pending) {
+          el('diff-scroll').scrollTop = saved.scroll.code;
+          if (!el('code-pane').hidden) restoreCodePosition(saved.scroll.anchor);
+          el('diff-scroll').scrollLeft = saved.scroll.left;
+        } else if (!el('code-pane').hidden) scrollToFocus();
+        paneScroll.code = el('code-pane').hidden ? saved.scroll.code : el('diff-scroll').scrollTop;
+      });
+    }
     el('workspace').scrollTop = 0;
     const navButton = document.querySelector('.nav-step[aria-current="step"]');
     const nav = el('step-nav');
@@ -671,7 +721,7 @@ SOFTWARE.
         button.dataset.symbol = link.name;
         button.title = `${data.definitions[link.name].name} 정의 미리보기`;
         button.setAttribute('aria-haspopup', 'dialog');
-        button.addEventListener('click', () => openDefinition(link.name));
+        button.addEventListener('click', () => openDefinition(link.name, button));
         cell.append(button);
       }
       cursor = link.end;
@@ -732,9 +782,12 @@ SOFTWARE.
     el('status-live').textContent = expand ? '변경 없는 부분을 포함해 파일 전체를 표시합니다.' : '변경 구간만 표시합니다.';
   }
 
-  function openDefinition(name) {
+  function openDefinition(name, trigger) {
     // Start a fresh history even if the previous close event is still queued.
-    if (!el('definition-dialog').open) definitionHistory.length = 0;
+    if (!el('definition-dialog').open) {
+      definitionHistory.length = 0;
+      definitionTrigger = trigger;
+    }
     definitionHistory.push(name);
     renderDefinition(name);
     if (!el('definition-dialog').open) el('definition-dialog').showModal();
@@ -825,6 +878,7 @@ SOFTWARE.
   }
 
   function focusNote(index, animate = false) {
+    focusRevision++;
     cancelFocusScroll();
     review?.cancelSelection();
     activeNote = index;
@@ -864,6 +918,7 @@ SOFTWARE.
       const line = Number(note?.side === 'left' ? row.dataset.oldLine : row.dataset.line);
       row.classList.toggle('focus', Boolean(note) && line >= note.start && line <= note.end);
     });
+    review?.syncLineFocus();
   }
 
   function cancelFocusScroll() {

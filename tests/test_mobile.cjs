@@ -154,7 +154,7 @@ for (const language of ['en', 'ko']) {
       await page.waitForURL('**#finish-body');
       await page.goBack();
       await page.waitForURL('**#response-state');
-      await page.waitForFunction(() => document.getElementById('focus-lines').textContent === 'L13–16');
+      await page.waitForFunction(() => document.getElementById('focus-lines').textContent === 'L68–86');
       assert.equal(await page.locator('#code-pane').isVisible(), true);
       await assertFocusedLinesVisible(page);
     });
@@ -186,7 +186,7 @@ for (const language of ['en', 'ko']) {
       assert.equal(await page.locator('.topbar').isHidden(), true, 'Escape closes only the definition first');
       await page.locator('#code-menu-toggle').tap();
       await assertFits(page, '#code-menu');
-      await page.locator('#wrap-code').focus();
+      await page.locator('#show-context').focus();
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('#code-menu').isHidden(), true);
       assert.equal(await page.locator('#code-menu-toggle').evaluate(el => el === document.activeElement), true);
@@ -225,6 +225,7 @@ for (const language of ['en', 'ko']) {
       await assertFocusedLinesVisible(page);
       assert.equal(await page.locator('#guide').isHidden(), true);
       assert.equal(await page.locator('#diff-scroll').evaluate(el => el === document.activeElement), true);
+      await page.locator('#diff-scroll').dispatchEvent('wheel');
       await page.locator('#diff-scroll').evaluate(el => { el.scrollTop += 120; el.scrollLeft = 100; });
       const position = await page.locator('#diff-scroll').evaluate(el => [el.scrollTop, el.scrollLeft]);
       await page.locator('#guide-tab').tap();
@@ -271,7 +272,9 @@ for (const language of ['en', 'ko']) {
         await page.locator('#code-tab').tap();
         await useCodeTool(page, '#focus-back');
         await assertFocusedLinesVisible(page);
-        await assertFits(page, '#diff-scroll', viewport.width > viewport.height ? 180 : 200);
+        // The persistent Wrap control uses a taller file header; even the
+        // 320x480 viewport retains a useful independently scrollable code area.
+        await assertFits(page, '#diff-scroll', 180);
         for (const selector of ['#next', '#previous', '#guide-tab', '#code-tab', '#step-select', '#expand-code', '#code-menu-toggle']) {
           await assertFits(page, selector, 44);
         }
@@ -285,7 +288,7 @@ for (const language of ['en', 'ko']) {
         await useCodeTool(page, '#wrap-code');
         const height = (await page.locator('#diff-scroll').boundingBox()).height;
         await page.locator('#expand-code').tap();
-        await assertFits(page, '#diff-scroll', viewport.height - 160);
+        await assertFits(page, '#diff-scroll', viewport.height - 180);
         assert.ok((await page.locator('#diff-scroll').boundingBox()).height > height + 50);
         for (const selector of ['#next', '#previous', '#expand-code', '#show-guide', '#code-menu-toggle']) {
           await assertFits(page, selector, 44);
@@ -309,7 +312,7 @@ for (const language of ['en', 'ko']) {
       for (const id of ids) {
         await page.locator('#guide-tab').tap();
         await page.locator('#step-select').selectOption(id);
-        await page.waitForFunction(index => document.getElementById('progress-text').textContent.startsWith(String(Number(index) + 1).padStart(2, '0')), id);
+        await page.waitForFunction(index => document.getElementById('progress-text').textContent.includes(`${Number(index) + 1}/`), id);
         assert.equal(await page.locator('#guide').isVisible(), true);
         await page.locator('#code-tab').tap();
         await assertFocusedLinesVisible(page);
