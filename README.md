@@ -117,7 +117,7 @@ The example's [test-client connection](https://yunsinlee.github.io/pr-tour/demo.
 1. Choose a step, then tap an explanation note to open its code. **Guide / Code** tabs keep their reading positions.
 2. Use **Next code / Prev code** to follow notes in authored order, including the next or previous step. The selected line moves near the top, even at the end of a file. The footer counts code points; the step picker still counts steps. Steps without notes remain reachable as file changes.
 3. Tap **Expand** for more code space. **Guide** opens the current note; tapping that note returns to expanded code. **Collapse** restores the header.
-4. Open **⋯** for **Wrap lines**, full-file context, jump to focus, or the source link. Wrapping changes the display only. Tap outside or press Escape to close the tools; Escape closes an open definition before leaving expanded reading.
+4. Open **⋯** for **Wrap lines**, full-file context, jump to focus, or the source link. Expand, Collapse, and Wrap lines keep the source line you were reading; **Jump to focus** returns to the selected explanation. Tap outside or press Escape to close the tools; Escape closes an open definition before leaving expanded reading.
 
 <img src="docs/mobile.en.jpg" width="320" alt="Expanded mobile code view with Guide, Collapse, code tools, and previous/next code controls">
 
@@ -197,6 +197,8 @@ python3 scripts/rebuild_examples.py
 The first run fetches the public Git snapshots into `.cache/starlette`. To use an existing clone that already contains both commits, pass `--repo /path/to/starlette`. This rebuilds the walkthrough, not the upstream test suite.
 
 Contributions are welcome for reading usability, source-link correctness, and additional UI translations. Include a small public or synthetic reproduction and the relevant checks.
+
+`npm run preview:stress` generates ignored Demo / Worst / Deleted fixtures in `.cache/reading-stress/` with long identifiers, 2,000 source rows and 120 reading steps. `npm run test:reading` checks source-position and selection retention across display changes in these fixtures and is included in the browser suite. See the [reading reliability evidence](docs/qa/reading-reliability.md) for reproductions, pinned skill sources and the project-specific explanation review procedure.
 
 ## License
 

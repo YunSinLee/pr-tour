@@ -167,6 +167,12 @@ body[data-review-selecting=true] .code-pane{grid-template-rows:auto auto auto mi
 .transition-evidence summary:focus-visible,.transition-overview summary:focus-visible,.transition-code:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 
 .pane-resizer{display:none}
+/* Identifiers and URLs in prose must stay readable in narrow panes. Code
+   keeps its own whitespace and horizontal scrolling rules. */
+.guide,.sidebar-intro,.nav-title,.nav-group{overflow-wrap:anywhere}
+.note-title{min-width:0}
+.note-line{flex-shrink:0}
+.sidebar-intro{max-height:40%;overflow:auto;flex-shrink:0}
 /* Match the complement of mobileQuery, including short phone landscapes. */
 @media(min-width:951px),(min-width:851px) and (min-height:501px){
   .workspace{--pane-columns:var(--resized-guide-width,var(--guide-width)) 8px minmax(0,1fr);grid-template-columns:var(--resized-sidebar-width,var(--sidebar-width)) 8px var(--pane-columns)}
@@ -2430,10 +2436,11 @@ const TourLayout = (() => {
   });
   applyMobileView();
   el('wrap-code').addEventListener('click', () => {
+    const anchor = captureCodePosition();
     const wrap = el('wrap-code').getAttribute('aria-pressed') !== 'true';
     document.body.dataset.wrap = String(wrap);
     el('wrap-code').setAttribute('aria-pressed', String(wrap));
-    scrollToFocus();
+    restoreCodePosition(anchor);
   });
   el('layout-select').addEventListener('change', event => {
     const layout = setLayout(event.target.value);
@@ -2447,22 +2454,13 @@ const TourLayout = (() => {
   el('show-context').addEventListener('click', toggleContext);
   el('diff-view').value = diffView;
   el('diff-view').addEventListener('change', event => {
-    cancelFocusScroll();
+    const anchor = captureCodePosition(36, true);
     const scroll = el('diff-scroll');
-    const {top, bottom} = scroll.getBoundingClientRect();
-    const visible = [...el('diff-body').querySelectorAll('tr[data-line], tr[data-old-line]')]
-      .filter(row => row.getBoundingClientRect().bottom > top + 36 && row.getBoundingClientRect().top < bottom);
-    const anchor = visible.find(row => row.getBoundingClientRect().top >= top + 36) || visible[0];
-    const offset = anchor ? anchor.getBoundingClientRect().top - top : 0;
-    const side = anchor?.dataset.reviewSide || el('diff-body').closest('table').dataset.focusSide;
-    const attribute = ((side === 'left' && anchor?.dataset.oldLine) || !anchor?.dataset.line) ? 'data-old-line' : 'data-line';
-    const line = anchor?.getAttribute(attribute);
     diffView = event.target.value === 'split' ? 'split' : 'unified';
     try { localStorage.setItem('pr-tour.diff-view', diffView); } catch {}
     renderRows();
     scroll.scrollLeft = 0;
-    const nextAnchor = line && el('diff-body').querySelector(`tr[${attribute}="${line}"]`);
-    if (nextAnchor) scroll.scrollTop += nextAnchor.getBoundingClientRect().top - top - offset;
+    restoreCodePosition(anchor);
     el('status-live').textContent = diffView === 'split' ? 'Showing base and head code side by side.' : 'Showing base and head code in a unified diff.';
   });
   el('expand-code').addEventListener('click', () => setCodeExpanded(!codeExpanded));
@@ -2555,10 +2553,42 @@ const TourLayout = (() => {
   }
 
   function setCodeExpanded(expanded) {
+    const anchor = captureCodePosition();
     savePaneScroll();
     codeExpanded = expanded;
     applyMobileView();
-    scrollToFocus();
+    restoreCodePosition(anchor);
+  }
+
+  // Preserve source identity across reflow; pixel scrollTop alone changes the
+  // visible code when wrapping or the toolbar changes height. Base lines also
+  // cover deleted files and unequal split rows without a head counterpart.
+  function captureCodePosition(inset = 0, preferFull = false) {
+    cancelFocusScroll();
+    const scroll = el('diff-scroll');
+    const {top, bottom} = scroll.getBoundingClientRect();
+    const rows = el('diff-body').querySelectorAll('tr[data-line], tr[data-old-line]');
+    let row, partial;
+    for (const candidate of rows) {
+      const rect = candidate.getBoundingClientRect();
+      if (rect.bottom > top + inset && rect.top < bottom) {
+        partial ||= candidate;
+        if (!preferFull || rect.top >= top + inset) { row = candidate; break; }
+      }
+    }
+    row ||= partial;
+    if (!row) return null;
+    const side = row.dataset.reviewSide || el('diff-body').closest('table').dataset.focusSide;
+    const attribute = ((side === 'left' && row.dataset.oldLine) || !row.dataset.line) ? 'data-old-line' : 'data-line';
+    return {attribute, line: row.getAttribute(attribute), offset: row.getBoundingClientRect().top - top - inset, inset};
+  }
+
+  function restoreCodePosition(anchor) {
+    if (!anchor) return;
+    const row = el('diff-body').querySelector(`tr[${anchor.attribute}="${anchor.line}"]`);
+    if (!row) return;
+    const scroll = el('diff-scroll');
+    scroll.scrollTop += row.getBoundingClientRect().top - scroll.getBoundingClientRect().top - anchor.inset - anchor.offset;
   }
 
   function setCodeMenu(open) {
