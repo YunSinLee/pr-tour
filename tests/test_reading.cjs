@@ -79,6 +79,8 @@ test('many comments remain readable and return to exact source at 320px',async (
     assert.ok(await page.locator('#guide').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     await page.setViewportSize({width:1600,height:1000});
     assert.ok(await page.locator('#guide').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    assert.ok(await page.locator('#step-nav').evaluate(el=>el.clientHeight>300),'long overview leaves room to navigate');
+    assert.ok(await page.locator('.sidebar-intro').evaluate(el=>el.scrollHeight>el.clientHeight),'long overview remains scrollable');
     await page.locator('.nav-step').last().click();
     assert.equal(await page.locator('.nav-step[aria-current="step"]').getAttribute('data-step'),'119');
   } finally {await context.close();}

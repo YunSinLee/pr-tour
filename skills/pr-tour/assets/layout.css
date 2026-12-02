@@ -4,6 +4,7 @@
 .guide,.sidebar-intro,.nav-title,.nav-group{overflow-wrap:anywhere}
 .note-title{min-width:0}
 .note-line{flex-shrink:0}
+.sidebar-intro{max-height:40%;overflow:auto;flex-shrink:0}
 /* Match the complement of mobileQuery, including short phone landscapes. */
 @media(min-width:951px),(min-width:851px) and (min-height:501px){
   .workspace{--pane-columns:var(--resized-guide-width,var(--guide-width)) 8px minmax(0,1fr);grid-template-columns:var(--resized-sidebar-width,var(--sidebar-width)) 8px var(--pane-columns)}

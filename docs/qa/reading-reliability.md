@@ -12,6 +12,7 @@ Audience and completion criteria come from README: a reader new to the repositor
 | --- | --- | --- | --- |
 | Broken: reading position | English demo, 390×844, Code → full file, manually scroll to 900px (L34), Expand | jumps to 3144px / L112, the authored focus | remains at 900px / L34; Collapse and Wrap also preserve the source anchor |
 | Broken: explanation overflow | Synthetic worst fixture, 390×844, long Python identifier in heading and notes | guide client width 390px, content width 951px; text clipped | content width 390px; identifiers wrap within the pane |
+| Broken: long overview crowds navigation | Desktop fixture with long overview and 120 steps | shared CSS lacked the cap present in generated demos | shared overview capped at 40% with its own scroll; step navigation retains more than 300px |
 
 The shared anchor records source side/line and offset before display reflow, then restores it. Deleted files use base lines. Unified/Split retains its existing fully visible anchor below the heading. Explicit Jump to focus still navigates to the authored note. No controls were removed; no source text or comment persistence format changed.
 
@@ -55,3 +56,5 @@ Validation: `python3 -m unittest discover -s tests -v` (18 passed); `node --test
 `npm run test:reading` covers ordinary and deletion-only 2,000-line files: manual position, Expand/Collapse, Wrap, split switching and comment selection. It also loads 100 persisted comments, verifies their layout at 320px, returns from the last comment to exact L100, and checks long prose and the 120th navigation step on desktop. Orca additionally confirmed 320px guide width/content width 320/320 and desktop 370/370. No 200% browser-zoom, physical-device or exhaustive performance audit is claimed.
 
 CI initially failed before tests: ubuntu-latest resolved to Ubuntu 26.04, unsupported by the pinned Playwright 1.58.2 and Python 3.9 setup. The workflow now pins ubuntu-24.04 so the documented browser/Python matrix remains installable. This is a repository-local workflow fix; no account or global runner setting changed.
+
+PR: https://github.com/YunSinLee/pr-tour/pull/12. The automated review identified the shared-CSS/demo mismatch above; it is fixed and covered by the long-overview browser case. A new builder regression re-renders both committed demos from their embedded data and checks they exactly match the current bundled assets, preventing a fix from shipping only in generated examples. Final local Python count is 19 passed; the previous head's complete GitHub CI passed Python 3.9/3.13 (18 each), Node (11), Chromium (78) and WebKit (76 passed / 2 existing skips). The final revision runs the same CI with the additional builder regression.
