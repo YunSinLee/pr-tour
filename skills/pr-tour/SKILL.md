@@ -21,6 +21,7 @@ On desktop, the generated HTML has three panes: reading order, explanation with 
 - Preserve the bundled offline syntax highlighting in diffs, expanded context, and definition previews. Unsupported extensions fall back to plain text; syntax colors do not imply symbol resolution.
 - Expand omitted unchanged code from either end by 20 lines, reveal a whole gap, or show the whole file and collapse back.
 - Click selected function/type names for their source, a short explanation, and links to related definitions. Provide back, close, and Escape behavior.
+- Optional `reviewGroups` supplement sequential learning with small purpose-based changes and paired implementation/caller/contract/test excerpts. Keep unassigned changes visible, separate source facts from inference and unresolved dynamic calls, and preserve reading position on return. See the manifest reference for anchors, scope limits and explicit `--previous-manifest` snapshot comparison; never silently reuse old explanations.
 - Keep all code, styles, scripts, and definitions inside the final HTML so opening the file in Whale or another modern browser works without a server. GitHub links are optional exits.
 
 ## Read the actual snapshot

@@ -515,5 +515,111 @@
     "text": "Copyright © 2018, [Encode OSS Ltd](https://www.encode.io/).\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n\n* Redistributions of source code must retain the above copyright notice, this\n  list of conditions and the following disclaimer.\n\n* Redistributions in binary form must reproduce the above copyright notice,\n  this list of conditions and the following disclaimer in the documentation\n  and/or other materials provided with the distribution.\n\n* Neither the name of the copyright holder nor the names of its\n  contributors may be used to endorse or promote products derived from\n  this software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\nAND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\nIMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE\nFOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\nDAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\nSERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\nCAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\nOR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\nOF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n",
     "url": "https://github.com/Kludex/starlette/blob/094f0809f03efd218c6d10ae92d076332c2c0926/LICENSE.md"
   },
-  "language": "ko"
+  "language": "ko",
+  "reviewGroups": [
+    {
+      "id": "response-event-contract",
+      "title": "응답 이벤트 선택과 기존 HTTP 이름 대조",
+      "intent": "새 WebSocket 경로와 Response 직렬화·테스트를 함께 확인한 뒤, 변경되지 않은 HTTP 호출부를 대조합니다. 저자가 선택한 PR 일부입니다.",
+      "changes": [
+        {
+          "path": "starlette/responses.py",
+          "side": "right",
+          "start": 150,
+          "end": 159,
+          "anchor": "prefix = \"websocket.\"",
+          "text": "Response가 scope.type에 따라 이벤트 이름을 선택"
+        },
+        {
+          "path": "starlette/websockets.py",
+          "side": "right",
+          "start": 207,
+          "end": 213,
+          "anchor": "await response(self.scope, self.receive, self.send)",
+          "text": "새 거절 진입점이 WebSocket scope와 콜백을 전달"
+        },
+        {
+          "path": "tests/test_websockets.py",
+          "side": "right",
+          "start": 308,
+          "end": 322,
+          "anchor": "assert exc.value.content == b\"foo\"",
+          "text": "추가 테스트가 새 메서드를 호출하고 404와 본문을 단언"
+        }
+      ],
+      "relations": [
+        {
+          "id": "denial-callback",
+          "title": "거절 진입점 → Response",
+          "basis": "source",
+          "claim": "진입점은 전달받은 response에 self.scope와 self.send를 넘깁니다. 여기 인용한 기본 Response는 WebSocket scope에서 websocket.http.response.start/body를 선택합니다. 모든 Response 하위 클래스를 해석한 것은 아닙니다.",
+          "from": {
+            "path": "starlette/websockets.py",
+            "side": "right",
+            "start": 207,
+            "end": 213,
+            "anchor": "await response(self.scope, self.receive, self.send)",
+            "text": "새 거절 진입점이 WebSocket scope와 콜백을 전달"
+          },
+          "to": {
+            "path": "starlette/responses.py",
+            "side": "right",
+            "start": 150,
+            "end": 159,
+            "anchor": "prefix = \"websocket.\"",
+            "text": "Response가 scope.type에 따라 이벤트 이름을 선택"
+          }
+        },
+        {
+          "id": "http-caller",
+          "title": "변경 없는 HTTP 호출부 → 계약",
+          "basis": "inferred",
+          "claim": "HTTPEndpoint.dispatch는 기존대로 핸들러 반환값에 self.scope를 넘깁니다. 이 호출부와 새 빈 접두사 HTTP 분기를 대조합니다. 생성자는 L18에서 HTTP scope를 단언합니다.",
+          "uncertainty": "핸들러는 getattr로 선택되며 다른 callable을 반환할 수 있습니다. 구체적 응답 타입과 모든 런타임 호출자는 확인하지 못했습니다. Response.__call__로의 확정 호출이 아닌 조건부 영향 검토입니다.",
+          "from": {
+            "path": "starlette/responses.py",
+            "side": "right",
+            "start": 150,
+            "end": 159,
+            "anchor": "prefix = \"websocket.\"",
+            "text": "Response가 scope.type에 따라 이벤트 이름을 선택"
+          },
+          "to": {
+            "path": "starlette/endpoints.py",
+            "side": "right",
+            "start": 16,
+            "end": 47,
+            "anchor": "await response(self.scope, self.receive, self.send)",
+            "text": "변경되지 않은 HTTPEndpoint dispatch가 핸들러 반환값을 호출"
+          }
+        },
+        {
+          "id": "denial-test",
+          "title": "새 진입점 → 테스트 단언",
+          "basis": "source",
+          "claim": "추가 테스트는 Response(404, \"foo\")를 만들어 send_denial_response를 호출하고 TestClient에서 상태와 바이트를 단언합니다. 소스의 단언이며 Starlette 테스트 실행 결과는 아닙니다.",
+          "from": {
+            "path": "starlette/websockets.py",
+            "side": "right",
+            "start": 207,
+            "end": 213,
+            "anchor": "await response(self.scope, self.receive, self.send)",
+            "text": "새 거절 진입점이 WebSocket scope와 콜백을 전달"
+          },
+          "to": {
+            "path": "tests/test_websockets.py",
+            "side": "right",
+            "start": 308,
+            "end": 322,
+            "anchor": "assert exc.value.content == b\"foo\"",
+            "text": "추가 테스트가 새 메서드를 호출하고 404와 본문을 단언"
+          }
+        }
+      ],
+      "limits": [
+        "이 묶음에는 세 변경 범위와 세 관계만 작성했습니다. 상태 머신과 TestClient 변경 등은 묶음 밖에 남습니다.",
+        "자동 호출 그래프, 동적 디스패치 해석, 테스트 완결성 또는 동작 불변을 보증하지 않습니다."
+      ]
+    }
+  ]
 }

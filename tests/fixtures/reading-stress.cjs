@@ -11,6 +11,14 @@ function stress(data, deleted = false) {
     group:'Compatibility',file:path,why:`Read the source for ${identifier}.`,check:'Confirm the selected snapshot and source side.',next:'Continue in reading order.',
     notes:Array.from({length:40}, (_, n) => ({title:`Inspect ${identifier} ${n + 1}`,text:`The identifier ${identifier} must remain readable. This synthetic fixture makes no claim about a real execution path.`,start:n*40+1,end:n*40+1,side:deleted ? 'left' : 'right'}))}));
   data.transitionSummary = {enabled:false};
+  const side = deleted ? 'left' : 'right';
+  const ref = (start, end) => ({path,file:path,side,start,end,text:`Synthetic ${identifier} · 日本語 한국어 🧪`,fileChanged:true,
+    rows:rows.slice(start-1,end).map(row=>({line:row.old,text:row.text}))});
+  data.reviewGroups = [{id:'synthetic',title:`Synthetic ${identifier} · 日本語 한국어 🧪`,intent:'UI stress fixture only; no real runtime relationship.',
+    changes:[ref(1,120),ref(1601,1602)],relations:[{id:'contract',title:`Compare ${identifier}`,basis:'inferred',claim:'Synthetic contract comparison.',
+      uncertainty:'Synthetic source cannot establish real runtime behavior.',from:ref(1,120),to:ref(1601,1602)}],limits:['No real PR evidence.']}];
+  data.ungroupedChanges = [{file:path,path,side,start:1901,end:2000}];
+  delete data.reviewComparison;
   return data;
 }
 function render(html, state) {

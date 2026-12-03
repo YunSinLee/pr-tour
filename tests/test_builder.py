@@ -95,6 +95,101 @@ class BuilderTests(unittest.TestCase):
             self.assertEqual([r[key] for r in actual], list(range(1, 101)))
             self.assertEqual([r['text'] for r in actual], source.splitlines())
 
+    def purpose_manifest(self):
+        manifest = copy.deepcopy(self.manifest)
+        change = dict(path='main.py', side='right', start=10, end=10, anchor='value_10 = 42', text='Implementation')
+        caller = dict(path='unchanged.py', side='right', start=1, end=2, anchor='value =', text='Unchanged contract')
+        deleted = dict(path='deleted.txt', side='left', start=1, end=1, anchor='deleted', text='Removed behavior')
+        manifest['reviewGroups'] = [dict(id='behavior', title='Behavior', intent='Compare contracts',
+            changes=[change, deleted], limits=['Dynamic callers unresolved'], relations=[
+                dict(id='contract', title='Contract', basis='inferred', claim='Conditional relationship',
+                     uncertainty='No runtime edge verified', **{'from':copy.deepcopy(change), 'to':caller})])]
+        return manifest
+
+    def test_purpose_extracts_unchanged_and_deleted_source_and_counts_unassigned_lines(self):
+        manifest = self.purpose_manifest()
+        original = copy.deepcopy(manifest)
+        data = builder.build(self.repo, manifest)
+        self.assertEqual(manifest, original)
+        group = data['reviewGroups'][0]
+        self.assertEqual(group['changes'][1]['rows'], [dict(line=1, text='deleted')])
+        self.assertFalse(group['relations'][0]['to']['fileChanged'])
+        self.assertEqual(group['relations'][0]['to']['rows'][1]['text'], 'value = "<tag>&lt;"\r')
+        self.assertFalse(any(ref['file']=='deleted.txt' for ref in data['ungroupedChanges']))
+        self.assertTrue(any(ref['file']=='main.py' and ref['side']=='left' and ref['start']==10 for ref in data['ungroupedChanges']))
+        self.assertTrue(any(ref['file']=='main.py' and ref['side']=='right' and ref['start']==90 for ref in data['ungroupedChanges']))
+        self.assertTrue(any(ref['file']=='binary.bin' and ref['metadata'] for ref in data['ungroupedChanges']))
+
+    def test_purpose_rejects_stale_missing_duplicate_or_unrelated_evidence(self):
+        cases = []
+        manifest = self.purpose_manifest()
+        manifest['reviewGroups'][0]['changes'][0]['anchor'] = 'value_10 = 10'
+        cases.append(manifest)
+        manifest = self.purpose_manifest()
+        manifest['reviewGroups'][0]['relations'][0]['to']['end'] = 9000
+        cases.append(manifest)
+        manifest = self.purpose_manifest()
+        manifest['reviewGroups'][0]['relations'].append(copy.deepcopy(manifest['reviewGroups'][0]['relations'][0]))
+        cases.append(manifest)
+        manifest = self.purpose_manifest()
+        manifest['reviewGroups'][0]['relations'][0]['from'] = copy.deepcopy(manifest['reviewGroups'][0]['relations'][0]['to'])
+        cases.append(manifest)
+        manifest = self.purpose_manifest()
+        manifest['reviewGroups'][0]['relations'][0]['basis'] = 'source'
+        cases.append(manifest)
+        manifest = self.purpose_manifest()
+        manifest['reviewGroups'][0]['changes'][0]['code'] = 'invented'
+        cases.append(manifest)
+        manifest = self.purpose_manifest()
+        del manifest['reviewGroups'][0]['relations'][0]['to']['anchor']
+        cases.append(manifest)
+        manifest = self.purpose_manifest()
+        duplicate = copy.deepcopy(manifest['reviewGroups'][0]['relations'][0])
+        duplicate['id'] = 'another-id'
+        manifest['reviewGroups'][0]['relations'].append(duplicate)
+        cases.append(manifest)
+        for manifest in cases:
+            with self.subTest(manifest=manifest), self.assertRaises(ValueError):
+                builder.build(self.repo, manifest)
+
+    def test_review_comparison_detects_source_and_claim_changes_without_reusing_old_text(self):
+        manifest = self.purpose_manifest()
+        previous = builder.build(self.repo, manifest)
+        # A real second snapshot changes a previously unchanged dependency.
+        # It stays outside the authored change ranges, but its citation invalidates
+        # the previous group fingerprint without importing the old explanation.
+        (self.repo / 'unchanged.py').write_text('# revised contract\nvalue = "<tag>&lt;"\n')
+        self.git('add', 'unchanged.py')
+        self.git('commit', '-qm', 'change dependent contract')
+        updated = copy.deepcopy(manifest)
+        updated['head'] = self.git('rev-parse', 'HEAD')
+        updated['steps'].append(dict(id='dependency', file='unchanged.py', group='Contract', title='Dependency',
+            heading='Changed dependency', why='Contract updated', check='Compare the contract', next='Finish', notes=[]))
+        current = builder.build(self.repo, updated)
+        comparison = builder.compare_reviews(previous, current)
+        self.assertEqual(comparison['groups'][0]['status'], 'changed')
+        self.assertEqual(comparison['previous']['head'], self.head)
+        self.assertEqual(comparison['current']['head'], updated['head'])
+        self.assertNotIn('rows', json.dumps(comparison))
+        with tempfile.TemporaryDirectory() as output:
+            directory = Path(output)
+            for name, value in [('previous',manifest), ('current',updated)]:
+                (directory / f'{name}.json').write_text(json.dumps(value))
+            result = subprocess.run(['python3', str(SKILL / 'scripts/build_guide.py'), '--repo', str(self.repo),
+                '--manifest', str(directory/'current.json'), '--previous-manifest', str(directory/'previous.json'),
+                '--output', str(directory/'guide.html')], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)['review_comparison']['groups'][0]['status'], 'changed')
+            page = (directory/'guide.html').read_text()
+            self.assertIn('previous',page)
+            self.assertIn(updated['head'],page)
+        current = builder.build(self.repo, manifest)
+        self.assertEqual(builder.compare_reviews(previous,current)['groups'][0]['status'],'unchanged')
+        current['reviewGroups'][0]['intent'] = 'Revised explanation at the same head'
+        self.assertEqual(builder.compare_reviews(previous,current)['groups'][0]['status'],'changed')
+        current['reviewGroups'] = []
+        self.assertEqual(builder.compare_reviews(previous,current)['groups'][0]['status'],'removed')
+
     def test_special_git_changes_are_kept(self):
         self.assertEqual(self.files['renamed.txt']['oldPath'], 'rename.txt')
         self.assertEqual(self.files['deleted.txt']['status'], 'D')

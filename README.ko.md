@@ -102,6 +102,14 @@ https://github.com/Kludex/starlette/pull/2041
 
 예제의 [테스트 클라이언트 연결](https://yunsinlee.github.io/pr-tour/demo.ko.html#finish-body)에서는 메시지가 큐를 거치는 코드와 아직 인용하지 않은 프레임워크 연결을 함께 볼 수 있습니다. 기존 가이드에 추가하려면 manifest에 연결 설명을 작성한 뒤 HTML을 다시 생성하세요. 재생성만으로 설명이 자동 작성되지는 않습니다. 자세한 형식은 [연결 정보 작성법](skills/pr-tour/references/manifest.md#connections-between-steps)을 참고하세요.
 
+## 여러 파일의 변경을 같은 목적으로 검토하기
+
+예제의 **목적별 검토**는 응답 직렬화·새 거절 메서드·테스트를 하나의 검토 목적으로 연결합니다. **변경 없는 HTTP 호출부 → 계약**을 고르면 변경된 `Response.__call__`과 diff 밖 `HTTPEndpoint.dispatch`를 대조할 수 있습니다. 데스크탑에서는 두 인용을 좌우로, 모바일에서는 세로로 보여줍니다. 모바일 설명과 코드 도구에서 열 수 있으며 닫았다 다시 열어도 선택한 관계와 인용 스크롤을 유지합니다.
+
+코드 근거가 있는 설명과 조건부 추론을 구분하며, 동적으로 선택된 핸들러의 구체적인 응답 타입은 미확인으로 남깁니다. **묶음 밖 변경**은 남은 추가·삭제 줄과 순차 해설 범위 여부를 표시하고 원래 diff로 이동합니다. 파일 속성·미리보기 불가 변경도 목록에 남습니다. 범위가 있다는 사실은 해설 품질·테스트 완결성·안전을 보증하지 않습니다. 기존 정의 보기와 순차 읽기는 그대로 사용할 수 있습니다.
+
+`reviewGroups`는 선택 필드이며 이전 manifest의 UI는 유지됩니다. 명시적으로 재리뷰하려면 빌더에 `--previous-manifest previous.json`을 전달합니다. 같은 PR의 두 고정 manifest가 모두 빌드되어야 하며, 두 snapshot 식별자와 설명·인용이 달라진 목적을 표시합니다. 이전 해설을 현재 해설로 가져오지 않습니다. 인용 밖 의존성이나 rebase 전후 자동 대응은 이 제한된 비교 범위에 포함되지 않습니다. [manifest 형식](skills/pr-tour/references/manifest.md#review-by-purpose-optional)과 [과업 검증 기록](docs/qa/purpose-impact-review.md)을 참고하세요.
+
 ## 모바일에서 읽기
 
 1. 읽을 단계를 고르고 설명 포인트를 누르면 해당 코드가 열립니다. **설명 / 코드** 탭은 각 화면의 읽던 위치를 유지합니다.
