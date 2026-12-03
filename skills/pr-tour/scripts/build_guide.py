@@ -21,6 +21,7 @@ def main():
     parser.add_argument('--manifest', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--overwrite', action='store_true', help='Update this existing guide intentionally')
+    parser.add_argument('--previous-manifest', type=Path, help='Compare authored review groups with a previous pinned snapshot')
     parser.add_argument('--language', choices=('ko', 'en'), help='Override the manifest UI language')
     args = parser.parse_args()
     if args.output.exists() and not args.overwrite:
@@ -31,6 +32,9 @@ def main():
             require(isinstance(manifest, dict), 'manifest: expected an object')
             manifest['language'] = args.language
         data = build(args.repo.resolve(), manifest)
+        if args.previous_manifest:
+            previous = build(args.repo.resolve(), json.loads(args.previous_manifest.read_text(encoding='utf-8')))
+            data['reviewComparison'] = compare_reviews(previous, data)
         template = (Path(__file__).resolve().parents[1] / 'assets/guide.html').read_text(encoding='utf-8')
         page = render(template, data)
         args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -41,6 +45,9 @@ def main():
                           'definitions': len(data['definitions']), 'bytes': len(page.encode()),
                           'unavailable': [p for p, f in data['files'].items() if f.get('notice')],
                           'transitions': data['transitionSummary'],
+                          'review_groups': len(data['reviewGroups']),
+                          'ungrouped_ranges': len(data['ungroupedChanges']),
+                          'review_comparison': data.get('reviewComparison'),
                           'warnings': data['warnings'],
                           'source_lines_verified': True}, ensure_ascii=False))
     except (ValueError, KeyError, TypeError, OSError, subprocess.CalledProcessError) as error:
@@ -112,6 +119,7 @@ def build(repo, manifest):
     require({s['file'] for s in steps} == set(files),
             'Every changed file needs a reading step, including deleted, binary, and metadata-only files.')
     transitions, warnings = build_transitions(repo, steps, head, merge)
+    review_groups, ungrouped = build_review_groups(repo, manifest.get('reviewGroups', []), files, head, merge, steps)
     language = manifest.get('language', 'ko')
     if language == 'en':
         for file in files.values():
@@ -126,6 +134,7 @@ def build(repo, manifest):
                 title=manifest['title'], overview=manifest.get('overview', localize('변경된 코드의 역할과 연결을 따라 읽습니다.', language)),
                 head=head, base=base, mergeBase=merge, date=manifest.get('date', date.today().isoformat()),
                 files=files, steps=steps, definitions=definitions,
+                reviewGroups=review_groups, ungroupedChanges=ungrouped,
                 transitionSummary=transitions, warnings=warnings,
                 added=sum(f['added'] or 0 for f in files.values()),
                 removed=sum(f['removed'] or 0 for f in files.values()))
@@ -261,6 +270,114 @@ def build_transitions(repo, steps, head, merge):
             check_range(ref, len(lines), f'{step["id"]} transition evidence')
             ref['rows'] = [dict(line=i, text=lines[i-1]) for i in range(ref['start'], ref['end']+1)]
     return summary, warnings
+
+
+def build_review_groups(repo, groups, files, head, merge, steps=()):
+    """Extract authored comparisons; verify locations, never infer a call graph."""
+    require(isinstance(groups, list), 'reviewGroups must be an array')
+    ids, sources, covered = set(), {}, set()
+
+    def fields(value, required, optional=()):
+        require(isinstance(value, dict) and set(value) <= set(required) | set(optional),
+                'reviewGroups: invalid or unknown fields')
+        require(all(key in value for key in required), 'reviewGroups: missing fields')
+
+    def text(value):
+        require(isinstance(value, str) and value.strip(), 'reviewGroups: expected nonempty text')
+
+    def excerpt(ref):
+        fields(ref, ('path', 'side', 'start', 'end', 'anchor', 'text'))
+        for key in ('path', 'anchor', 'text'):
+            text(ref[key])
+        require(ref['side'] in ('left', 'right'), 'reviewGroups: invalid side')
+        key = (ref['path'], ref['side'])
+        if key not in sources:
+            snapshot = merge if ref['side'] == 'left' else head
+            require(git(repo, 'cat-file', '-t', f'{snapshot}:{ref["path"]}').strip() == b'blob',
+                    'reviewGroups: source must be a file blob')
+            sources[key] = source(repo, snapshot, ref['path'])
+            require(not any('\0' in line for line in sources[key]), 'reviewGroups: expected text source')
+        lines = sources[key]
+        check_range(ref, len(lines), 'reviewGroups')
+        require(ref['end'] - ref['start'] < 120, 'reviewGroups: excerpts must be at most 120 lines')
+        selected = lines[ref['start']-1:ref['end']]
+        require(ref['anchor'] in '\n'.join(selected), 'reviewGroups: stale source anchor')
+        ref['rows'] = [dict(line=i, text=lines[i-1]) for i in range(ref['start'], ref['end']+1)]
+        # This is exact file identity, not a claim about callers or runtime behavior.
+        ref['fileChanged'] = any(ref['path'] in (path, file['oldPath']) for path, file in files.items())
+
+    for group in groups:
+        fields(group, ('id', 'title', 'intent', 'changes', 'relations', 'limits'))
+        for key in ('id', 'title', 'intent'):
+            text(group[key])
+        require(re.fullmatch(r'[a-z0-9][a-z0-9-]*', group['id']) and group['id'] not in ids,
+                'reviewGroups: duplicate or invalid group id')
+        ids.add(group['id'])
+        require(isinstance(group['changes'], list) and group['changes'], 'reviewGroups: changes required')
+        require(isinstance(group['relations'], list), 'reviewGroups: relations must be an array')
+        require(isinstance(group['limits'], list) and group['limits'], 'reviewGroups: limits required')
+        for limit in group['limits']:
+            text(limit)
+        for ref in group['changes']:
+            excerpt(ref)
+            path = next((p for p, f in files.items() if ref['path'] == (f['oldPath'] if ref['side'] == 'left' else p)), None)
+            require(path is not None, 'reviewGroups: change must belong to this diff')
+            column, kind = ('old', 'del') if ref['side'] == 'left' else ('new', 'add')
+            matched = {(path, ref['side'], row[column]) for row in flatten(files[path]['rows'])
+                       if row['kind'] == kind and ref['start'] <= row[column] <= ref['end']}
+            require(matched, 'reviewGroups: change range must include an added or deleted line')
+            covered.update(matched)
+            ref['file'] = path
+        relation_ids, edges = set(), set()
+        for relation in group['relations']:
+            fields(relation, ('id', 'title', 'claim', 'basis', 'from', 'to'), ('uncertainty',))
+            for key in ('id', 'title', 'claim'):
+                text(relation[key])
+            require(relation['id'] not in relation_ids, 'reviewGroups: duplicate relation id')
+            relation_ids.add(relation['id'])
+            require(relation['basis'] in ('source', 'inferred'), 'reviewGroups: invalid relation basis')
+            if relation['basis'] == 'inferred':
+                text(relation.get('uncertainty'))
+            else:
+                require('uncertainty' not in relation, 'reviewGroups: uncertainty requires inferred basis')
+            for key in ('from', 'to'):
+                excerpt(relation[key])
+            edge = tuple(tuple(relation[key][field] for field in ('path', 'side', 'start', 'end')) for key in ('from', 'to'))
+            require(edge not in edges, 'reviewGroups: duplicate relation endpoints')
+            edges.add(edge)
+            require(any(relation[key]['path'] == change['path'] and relation[key]['side'] == change['side']
+                        and relation[key]['start'] <= change['end'] and relation[key]['end'] >= change['start']
+                        for key in ('from', 'to') for change in group['changes']),
+                    'reviewGroups: relation must connect to a change in its group')
+    ungrouped = []
+    noted = {(step['file'], note['side'], line) for step in steps for note in step['notes']
+             for line in range(note['start'], note['end']+1)}
+    for path, file in files.items():
+        changed = [row for row in flatten(file['rows']) if row['kind'] in ('add', 'del')]
+        for side, kind, column in (('left', 'del', 'old'), ('right', 'add', 'new')):
+            numbers = [row[column] for row in changed if row['kind'] == kind and (path, side, row[column]) not in covered]
+            for number in numbers:
+                explained = (path, side, number) in noted
+                if ungrouped and ungrouped[-1]['file'] == path and ungrouped[-1]['side'] == side and ungrouped[-1]['end'] == number - 1 and ungrouped[-1]['explained'] == explained:
+                    ungrouped[-1]['end'] = number
+                else:
+                    ungrouped.append(dict(file=path, path=file['oldPath'] if side == 'left' else path, side=side, start=number, end=number, explained=explained))
+        if not changed:
+            ungrouped.append(dict(file=path, path=path, metadata=True))
+    return groups, ungrouped
+
+
+def compare_reviews(previous, current):
+    require(previous['url'] == current['url'], 'Previous manifest must describe the same PR')
+    old = {group['id']: group for group in previous['reviewGroups']}
+    new = {group['id']: group for group in current['reviewGroups']}
+    # Compare extracted code AND authored claims, including anchors/locations.
+    # No prior text is injected into the new guide or marked as still valid.
+    return dict(previous={key: previous[key] for key in ('head', 'base', 'mergeBase')},
+                current={key: current[key] for key in ('head', 'base', 'mergeBase')},
+                groups=[dict(id=key, title=new[key]['title'] if key in new else old[key]['title'],
+                             status='added' if key not in old else 'removed' if key not in new else
+                             'unchanged' if old[key] == new[key] else 'changed') for key in dict.fromkeys([*new, *old])])
 
 
 def commit(repo, ref):
@@ -442,6 +559,7 @@ def render(template, data):
     template = template.replace('__TRANSITION_CSS__', (assets / 'transitions.css').read_text(encoding='utf-8'))
     template = template.replace('__LAYOUT_CSS__', (assets / 'layout.css').read_text(encoding='utf-8'))
     template = template.replace('__SPLIT_CSS__', (assets / 'split.css').read_text(encoding='utf-8'))
+    template = template.replace('__PURPOSE_CSS__', (assets / 'purpose.css').read_text(encoding='utf-8'))
     template = localize(template, data.get('language', 'ko'))
     template = template.replace('<html lang="ko">', f'<html lang="{data.get("language", "ko")}">')
     values = {'PR_NUMBER': data['number'], 'PR_TITLE': data['title'], 'PR_URL': data['url'],
@@ -461,7 +579,8 @@ def render(template, data):
     reviews = localize((assets / 'review.js').read_text(encoding='utf-8'), data.get('language', 'ko'))
     transitions = localize((assets / 'transitions.js').read_text(encoding='utf-8'), data.get('language', 'ko'))
     layout = localize((assets / 'layout.js').read_text(encoding='utf-8'), data.get('language', 'ko'))
-    bundled = f'/* highlight.js 11.12.0\n{license_text}*/\n{scripts}\n{reviews}\n{transitions}\n{layout}'
+    purpose = localize((assets / 'purpose.js').read_text(encoding='utf-8'), data.get('language', 'ko'))
+    bundled = f'/* highlight.js 11.12.0\n{license_text}*/\n{scripts}\n{reviews}\n{transitions}\n{layout}\n{purpose}'
     bundled = re.sub(r'</script', r'<\\/script', bundled, flags=re.IGNORECASE)
     template = template.replace('__SYNTAX_ASSETS__', bundled)
     return template.replace('__GUIDE_DATA__', json.dumps(data, ensure_ascii=False).replace('<', '\\u003c'))

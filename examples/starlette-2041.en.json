@@ -515,5 +515,111 @@
     "text": "Copyright © 2018, [Encode OSS Ltd](https://www.encode.io/).\nAll rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n\n* Redistributions of source code must retain the above copyright notice, this\n  list of conditions and the following disclaimer.\n\n* Redistributions in binary form must reproduce the above copyright notice,\n  this list of conditions and the following disclaimer in the documentation\n  and/or other materials provided with the distribution.\n\n* Neither the name of the copyright holder nor the names of its\n  contributors may be used to endorse or promote products derived from\n  this software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS IS\"\nAND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE\nIMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE\nDISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE\nFOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL\nDAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR\nSERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER\nCAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,\nOR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\nOF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n",
     "url": "https://github.com/Kludex/starlette/blob/094f0809f03efd218c6d10ae92d076332c2c0926/LICENSE.md"
   },
-  "language": "en"
+  "language": "en",
+  "reviewGroups": [
+    {
+      "id": "response-event-contract",
+      "title": "Choose response events without changing the HTTP names",
+      "intent": "Review the new WebSocket path together with Response serialization and its test, then inspect an unchanged HTTP caller. This is an authored subset of the PR.",
+      "changes": [
+        {
+          "path": "starlette/responses.py",
+          "side": "right",
+          "start": 150,
+          "end": 159,
+          "anchor": "prefix = \"websocket.\"",
+          "text": "Response selects event names from scope.type"
+        },
+        {
+          "path": "starlette/websockets.py",
+          "side": "right",
+          "start": 207,
+          "end": 213,
+          "anchor": "await response(self.scope, self.receive, self.send)",
+          "text": "New denial entry passes the WebSocket scope and callbacks"
+        },
+        {
+          "path": "tests/test_websockets.py",
+          "side": "right",
+          "start": 308,
+          "end": 322,
+          "anchor": "assert exc.value.content == b\"foo\"",
+          "text": "Added test calls the method and asserts 404 plus body"
+        }
+      ],
+      "relations": [
+        {
+          "id": "denial-callback",
+          "title": "Denial entry → Response",
+          "basis": "source",
+          "claim": "The entry passes self.scope and self.send to the supplied response. For the base Response shown here, a WebSocket scope selects websocket.http.response.start/body. This does not resolve every Response subclass.",
+          "from": {
+            "path": "starlette/websockets.py",
+            "side": "right",
+            "start": 207,
+            "end": 213,
+            "anchor": "await response(self.scope, self.receive, self.send)",
+            "text": "New denial entry passes the WebSocket scope and callbacks"
+          },
+          "to": {
+            "path": "starlette/responses.py",
+            "side": "right",
+            "start": 150,
+            "end": 159,
+            "anchor": "prefix = \"websocket.\"",
+            "text": "Response selects event names from scope.type"
+          }
+        },
+        {
+          "id": "http-caller",
+          "title": "Unchanged HTTP caller → contract",
+          "basis": "inferred",
+          "claim": "HTTPEndpoint.dispatch still invokes its handler result with self.scope. Compare this existing call site with the new empty-prefix HTTP branch. The endpoint constructor asserts an HTTP scope at L18.",
+          "uncertainty": "The handler is selected with getattr and may return a different callable. Its concrete response type and all runtime callers are unresolved; this is a conditional impact check, not a verified dispatch to Response.__call__.",
+          "from": {
+            "path": "starlette/responses.py",
+            "side": "right",
+            "start": 150,
+            "end": 159,
+            "anchor": "prefix = \"websocket.\"",
+            "text": "Response selects event names from scope.type"
+          },
+          "to": {
+            "path": "starlette/endpoints.py",
+            "side": "right",
+            "start": 16,
+            "end": 47,
+            "anchor": "await response(self.scope, self.receive, self.send)",
+            "text": "Unchanged HTTPEndpoint dispatch invokes the handler result"
+          }
+        },
+        {
+          "id": "denial-test",
+          "title": "New entry → test assertions",
+          "basis": "source",
+          "claim": "The added test constructs Response(status_code=404, content=\"foo\"), calls send_denial_response and asserts the status and bytes exposed by TestClient. These are source assertions, not a report of running Starlette tests.",
+          "from": {
+            "path": "starlette/websockets.py",
+            "side": "right",
+            "start": 207,
+            "end": 213,
+            "anchor": "await response(self.scope, self.receive, self.send)",
+            "text": "New denial entry passes the WebSocket scope and callbacks"
+          },
+          "to": {
+            "path": "tests/test_websockets.py",
+            "side": "right",
+            "start": 308,
+            "end": 322,
+            "anchor": "assert exc.value.content == b\"foo\"",
+            "text": "Added test calls the method and asserts 404 plus body"
+          }
+        }
+      ],
+      "limits": [
+        "Only these three changed ranges and three relationships are authored. State-machine and TestClient changes remain outside this group.",
+        "No automatic call graph, dynamic dispatch resolution, complete test coverage or behavior-preservation guarantee."
+      ]
+    }
+  ]
 }

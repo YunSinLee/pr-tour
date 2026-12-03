@@ -129,6 +129,46 @@ The generated **Up next** card shows the classification, any uncertainty, and ex
 
 Older manifests without any transitions still build and keep their `next` explanations without badges. They are not treated as source-backed. When some transitions are present, missing connections are visible as **Connection evidence not authored** and counted in the summary. New authoring should resolve these gaps, using explicit inference when appropriate. Structure or source errors fail the build, while missing optional metadata remains a warning for compatibility.
 
+## Review by purpose (optional)
+
+`reviewGroups` adds a review route alongside the existing sequential steps. It does not reorder steps or infer categories. Give each small purpose a stable `id`, `title`, `intent`, nonempty `changes`, `relations` and nonempty `limits`. Relations may be empty; do not invent connections to fill them. The EN/KO Starlette manifests contain a complete real example: one purpose connects Response serialization, the denial entry and its test, with a conditional impact check of unchanged `HTTPEndpoint.dispatch`.
+
+```json
+{
+  "reviewGroups": [{
+    "id": "response-contract",
+    "title": "Compare the response contract",
+    "intent": "Inspect the new event names with an existing caller.",
+    "changes": [{"path": "starlette/responses.py", "side": "right", "start": 150, "end": 159,
+      "anchor": "prefix = \"websocket.\"", "text": "Changed serialization"}],
+    "relations": [{
+      "id": "http-caller", "title": "Existing caller and response",
+      "basis": "inferred", "claim": "Compare this caller with the HTTP branch, conditional on the response type.",
+      "uncertainty": "The dynamically selected handler may return a different callable.",
+      "from": {"path": "starlette/responses.py", "side": "right", "start": 150, "end": 159,
+        "anchor": "prefix = \"websocket.\"", "text": "Changed serialization"},
+      "to": {"path": "starlette/endpoints.py", "side": "right", "start": 31, "end": 47,
+        "anchor": "await response(self.scope, self.receive, self.send)", "text": "Unchanged caller"}
+    }],
+    "limits": ["Other callers, dynamic dispatch and test completeness were not analyzed."]
+  }]
+}
+```
+
+Use observed ranges at your pins, not these illustrative ranges for another PR. Every reference requires exactly `path,side,start,end,anchor,text`; source text, URLs and extracted rows are builder-owned. `anchor` must be a literal substring in the selected source, not a regex. It catches missing/moved text, not semantic errors. Excerpts are limited to 120 lines; cite the relevant part of a large file. The source must be a UTF-8 file blob. Left references read merge base, with the old path for renames/deletions; right references read head.
+
+Each change must overlap added or deleted lines in this diff. Each relation must overlap at least one change of its purpose at either endpoint. `basis: "source"` labels an authored relationship with source citations; it does not certify a runtime edge. `basis: "inferred"` requires `uncertainty`. Dynamic dispatch and untraced callback wiring must remain explicitly unresolved. Unknown fields, duplicate group/relation IDs, repeated endpoint pairs within a group, missing/out-of-range source and stale anchors fail the build. Overlap across purposes is permitted; coverage counts a changed line once.
+
+The reader compares two pinned excerpts side by side on desktop and stacked on mobile. It can open a member's original diff or close the dialog to retain the sequential reading position. The dialog preserves its selected relation and excerpt scroll while closed. It introduces no persistent viewed/completed state and works with blocked storage. Definition previews remain the symbol-oriented exploration tool.
+
+**Changes outside groups** enumerates unassigned added/deleted line ranges, split by whether an existing sequential note covers those lines. This records authored ranges, not semantic explanation completeness. Metadata-only and unavailable previews remain listed. Selecting a range opens its exact original side and lines; a metadata item opens its file step. The rest of the diff remains available even if every authored purpose omits it. A guide with no groups keeps its existing UI.
+
+### Limited snapshot re-review
+
+Pass `--previous-manifest path/to/previous.json` to the builder when both pinned snapshots exist locally. Both manifests must describe the same PR URL and must build independently. Stable group IDs are compared using the complete extracted group objects: authored explanations, limits, reference locations/anchors and cited source text. The generated view names both full base, merge-base and head identifiers and lists added, removed, changed and identical groups. A changed citation in a previously unchanged file invalidates that group's comparison even if its implementation range stays the same. Same-head explanation edits are also reported.
+
+Only the **current** manifest's explanations are displayed. Previous explanations are not silently reused. Identical text/ranges do not prove a relationship remains correct. This comparison is limited to authored groups and their citations; uncited dependencies, tests outside the excerpts, or semantic changes outside them are not tracked. It does not compare every commit or automatically map IDs across force pushes/rebases. If an old pin is unavailable or an anchor is stale, the build fails rather than showing a comparison with guessed locations. No history database, automatic refresh or claim of completed re-review is added.
+
 ## Definition links
 
 

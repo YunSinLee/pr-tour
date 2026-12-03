@@ -112,6 +112,14 @@ Each excerpt includes the source side, line numbers, syntax colors, and a link t
 
 The example's [test-client connection](https://yunsinlee.github.io/pr-tour/demo.en.html#finish-body) follows the message queue and discloses the omitted framework wiring. To add connections to an older guide, update its manifest and regenerate the HTML; rebuilding alone does not author new explanations. See the [connection format](skills/pr-tour/references/manifest.md#connections-between-steps).
 
+## Review a change across files
+
+The examples include **Review by purpose**: one authored purpose links response serialization, the new denial method and its test. Choose **Unchanged HTTP caller → contract** to compare the changed `Response.__call__` with `HTTPEndpoint.dispatch`, a file outside the diff. Desktop shows both excerpts side by side; mobile stacks them and retains the selected relationship and scroll when you return to reading. Mobile entry points are in Guide and Code tools.
+
+Relationships distinguish cited source from conditional inference. The dynamic handler's concrete return type remains unresolved. **Changes outside groups** opens remaining added/deleted ranges and marks whether a sequential note covers them; file metadata and unavailable previews remain listed. Authored coverage does not measure explanation quality, test completeness or safety. Existing definition previews and sequential navigation keep their roles.
+
+Groups are optional and old manifests retain their UI. For an explicit re-review, build with `--previous-manifest previous.json`: both pinned manifests must build and refer to the same PR. The view identifies both snapshots and groups whose explanation or cited source changed, including unchanged dependencies. It never imports the previous explanation as current. Uncited dependencies and automatic mapping across rebases are outside this limited comparison. See the [manifest format](skills/pr-tour/references/manifest.md#review-by-purpose-optional) and [task evidence](docs/qa/purpose-impact-review.md).
+
 ## Read on mobile
 
 1. Choose a step, then tap an explanation note to open its code. **Guide / Code** tabs keep their reading positions.
