@@ -89,14 +89,14 @@ For example: `Save the guide and manifest in ~/Documents/pr-tours/starlette-2041
 
 - Explains the change for readers without repository or domain context: introduce the problem and unfamiliar terms, then describe the previous and new behavior in plain language. Korean explanations use natural, direct Korean. An explicit language or audience request takes precedence.
 - Arranges changes by code flow. A file can appear in more than one step.
-- Switches **Diff view** between **Unified** and **Split**. Split shows merge-base code on the left and head code on the right, wrapping long lines. Expanded context and comment selections survive switching; the browser remembers the view when storage is available. On mobile, use **⋯**, scroll horizontally, or turn on **Wrap lines** to fit both sides to the screen.
+- Switches **Diff view** between **Unified** and **Split**. Split shows merge-base code on the left and head code on the right, wrapping long lines. Expanded context and comment selections survive switching; the browser remembers the view when storage is available. **Wrap lines** beside the filename fits code to its pane on desktop and mobile. Definitions have the same control inside their dialog.
 - Leads with behavioral changes and their effects, adding code mechanics where needed. Adapts explanations to new features, tests, and context.
 - Scrolls quickly and smoothly to code when selecting an explanation. Manual input stops the motion, and reduced-motion preferences are respected.
 - Explains why the next step follows, with expandable source citations, explicit uncertainty for inferred connections, and a separate label for reading-order moves.
 - Shows the explanation before the code by default. Use **Layout** to switch the two panes; the browser remembers your choice when local storage is available. On phones and narrow screens, **Guide / Code** tabs show one pane at a time and keep your reading position. Selecting a note opens its focused code; changing steps keeps the current tab.
 - Drag either vertical divider to resize adjacent panes on desktop. Widths follow the guide/code panes when reordered and are remembered when browser storage is available. Minimum widths keep each pane usable; smaller windows temporarily clamp widths. Double-click a divider to reset all widths, or focus it and use arrow keys (Shift for larger steps), Home/End, and Enter to reset. Escape cancels an active drag.
 - Shows actual additions, deletions, old/new line numbers, and focused line notes.
-- On mobile, **Next code / Prev code** follow each note across steps and bring its lines into view. **Expand** gives code more room; **Guide** opens the current explanation, and selecting a note returns to expanded code. The **⋯** tools contain line wrapping, full-file context, jump to focus, and the source link. Guide and desktop navigation still move by step.
+- On mobile, **Next code / Prev code** follow each note across steps and bring its lines into view. **Expand** gives code more room; **Guide** opens the current explanation, and selecting a note returns to expanded code. **Wrap lines** stays beside the filename; **⋯** contains full-file context, jump to focus, and the source link. Guide and desktop navigation still move by step.
 - Offers larger mobile navigation controls and a definition preview that fills most of the screen. Phone landscape uses a compact header.
 - Colors keywords, strings, comments, and function names in diffs and definition previews. Syntax highlighting works offline for common languages; unsupported file types remain plain text.
 - Expands unchanged context from either end, or displays the complete file.
@@ -117,11 +117,11 @@ The example's [test-client connection](https://yunsinlee.github.io/pr-tour/demo.
 1. Choose a step, then tap an explanation note to open its code. **Guide / Code** tabs keep their reading positions.
 2. Use **Next code / Prev code** to follow notes in authored order, including the next or previous step. The selected line moves near the top, even at the end of a file. The footer counts code points; the step picker still counts steps. Steps without notes remain reachable as file changes.
 3. Tap **Expand** for more code space. **Guide** opens the current note; tapping that note returns to expanded code. **Collapse** restores the header.
-4. Open **⋯** for **Wrap lines**, full-file context, jump to focus, or the source link. Wrapping changes the display only. Tap outside or press Escape to close the tools; Escape closes an open definition before leaving expanded reading.
+4. Use **Wrap lines** beside the filename to fit code to the screen. Open **⋯** for full-file context, jump to focus, or the source link. Expand, Collapse, and Wrap lines keep the source line you were reading; **Jump to focus** returns to the selected explanation. Tap outside or press Escape to close the tools; Escape closes an open definition before leaving expanded reading.
 
 <img src="docs/mobile.en.jpg" width="320" alt="Expanded mobile code view with Guide, Collapse, code tools, and previous/next code controls">
 
-Step links use `#step-id` and open that step's first note; individual notes do not add browser-history entries. Guide and desktop previous/next navigation moves by step.
+Step links use `#step-id`. A new page opens the linked step's first note; revisiting a step through the picker, sidebar or browser Back/Forward restores its selected explanation and reading position for this page session. Individual notes do not add browser-history entries. Guide and desktop previous/next navigation moves by step; mobile Code navigation follows the authored code points. The footer names its unit as **Step** or **Code**.
 
 ## Leave comments on code
 
@@ -132,6 +132,8 @@ Step links use `#step-id` and open that step's first note; individual notes do n
 5. Open the same PR snapshot in another environment and use **Import JSON** to choose a file or paste JSON. Review the new, duplicate, and conflicting counts, then select **Import comments**. If the same comment ID has different edits, the default keeps the existing version. Compare both versions before choosing to replace it with the incoming one.
 
 Paste the copied comments into your AI conversation and ask which feedback to evaluate or apply. Source links retain the pinned commit, file path, base/head side in the label, and line range. **Download JSON** keeps a complete backup, including selected source text and metadata, for **Import JSON**. PR Tour does not send either format to an AI service or post GitHub comments. See the [review export formats](skills/pr-tour/references/review-comments.md).
+
+For keyboard reading, line numbers share one Tab entry instead of a stop on every source line. Use Up/Down to move on the same source side, Left/Right to switch sides on a paired row, and Home/End for the first/last visible source row. Enter or Space selects a line; select a second line for a range, then use **Write comment**. Definition dialogs return focus to the name that opened them when closed.
 
 <img src="docs/comments.en.jpg" width="320" alt="Mobile comment editor with selected source lines and an example question">
 
@@ -197,6 +199,10 @@ python3 scripts/rebuild_examples.py
 The first run fetches the public Git snapshots into `.cache/starlette`. To use an existing clone that already contains both commits, pass `--repo /path/to/starlette`. This rebuilds the walkthrough, not the upstream test suite.
 
 Contributions are welcome for reading usability, source-link correctness, and additional UI translations. Include a small public or synthetic reproduction and the relevant checks.
+
+`npm run preview:stress` generates ignored Demo / Worst / Deleted fixtures in `.cache/reading-stress/` with long identifiers, 2,000 source rows and 120 reading steps. `npm run test:reading` checks source-position and selection retention across display changes in these fixtures and is included in the browser suite. See the [reading reliability evidence](docs/qa/reading-reliability.md) for reproductions, pinned skill sources and the project-specific explanation review procedure.
+
+The [desktop and mobile task review](docs/qa/usability-followup.md) records the independent critique, normal reading tasks and paired captures. `tests/test_usability.cjs` protects step revisiting, keyboard comments, desktop wrapping and definition return across both languages and screen sizes.
 
 ## License
 

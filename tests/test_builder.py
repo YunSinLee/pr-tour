@@ -18,6 +18,16 @@ spec.loader.exec_module(builder)
 
 
 class BuilderTests(unittest.TestCase):
+    def test_public_demos_match_current_renderer(self):
+        import hashlib
+        template = (SKILL / 'assets/guide.html').read_text(encoding='utf-8')
+        for language in ('en', 'ko'):
+            page = (ROOT / f'docs/demo.{language}.html').read_text(encoding='utf-8')
+            data = json.loads(re.search(r'<script type="application/json" id="guide-data">(.*?)</script>', page, re.S)[1])
+            expected = builder.render(template, data)
+            self.assertEqual(hashlib.sha256(page.encode()).hexdigest(), hashlib.sha256(expected.encode()).hexdigest(),
+                             f'{language} demo is stale; run python3 scripts/rebuild_examples.py')
+
     @classmethod
     def setUpClass(cls):
         cls.environment = patch.dict(os.environ, {'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': os.devnull})

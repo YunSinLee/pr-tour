@@ -79,7 +79,7 @@
       "file": "starlette/responses.py",
       "title": "Create ASGI messages",
       "heading": "Previously HTTP-only event names now adapt to WebSocket requests.",
-      "why": "Response previously always sent http.response.start and http.response.body. For WebSocket requests, it now prefixes both names with websocket., allowing the same Response to send an HTTP denial response. Status, headers, and body are sent as before.",
+      "why": "ASGI is the message-based interface between a Python web app and its server. Response previously always sent http.response.start and http.response.body. For WebSocket requests, it now prefixes both names with websocket., allowing the same Response to send an HTTP denial response. Status, headers, and body are sent as before.",
       "notes": [
         {
           "start": 150,

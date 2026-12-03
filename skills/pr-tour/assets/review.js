@@ -265,10 +265,35 @@ const TourReview = (() => {
           const hasComment = comments.some(c => c.side === b.dataset.side && inRange(c));
           b.classList.toggle('has-comment', hasComment);
           b.setAttribute('aria-pressed', String(Boolean(selection && selection.side === b.dataset.side && inRange(selection))));
-          b.title = hasComment ? '이 줄에 코멘트가 있습니다.' : '줄 선택 후 코멘트 작성';
+          b.title = (hasComment ? '이 줄에 코멘트가 있습니다.' : '줄 선택 후 코멘트 작성') + ' · 방향키로 이동 · Enter로 줄 선택';
         }
       });
+      syncLineFocus();
     }
+    function syncLineFocus() {
+      const body = el('diff-body');
+      const active = document.activeElement;
+      const side = body.closest('table').dataset.focusSide || 'right';
+      const target = body.contains(active) && active.matches('.review-line') ? active :
+        body.querySelector(`tr.focus .review-line[data-side="${side}"]`) || body.querySelector('.review-line');
+      body.querySelectorAll('.review-line').forEach(button => { button.tabIndex = button === target ? 0 : -1; });
+    }
+    el('diff-body').addEventListener('focusin', event => {
+      if (event.target.matches('.review-line')) syncLineFocus();
+    });
+    el('diff-body').addEventListener('keydown', event => {
+      const button = event.target.closest('.review-line');
+      if (!button || !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        button.closest('tr').querySelector(`.review-line[data-side="${event.key === 'ArrowLeft' ? 'left' : 'right'}"]`)?.focus();
+        return;
+      }
+      const buttons = [...el('diff-body').querySelectorAll(`.review-line[data-side="${button.dataset.side}"]`)];
+      const index = buttons.indexOf(button);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1 : index + (event.key === 'ArrowUp' ? -1 : 1);
+      buttons[Math.max(0, Math.min(buttons.length - 1, next))]?.focus();
+    });
     function cancelSelection() {
       selecting = false; selection = null;
       document.body.dataset.reviewSelecting = 'false';
@@ -308,9 +333,11 @@ const TourReview = (() => {
     }
     function lineButton(number, side) {
       if (!Number.isInteger(number)) return document.createTextNode('');
-      const b = button(String(number), () => select(currentFile(), side, number), 'review-line');
+      const b = button(String(number), () => { select(currentFile(), side, number); b.focus({preventScroll:true}); }, 'review-line');
+      b.tabIndex = -1;
       b.dataset.side = side;
       b.setAttribute('aria-label', `${side === 'left' ? '변경 전' : '변경 후'} L${number} 코멘트 줄 선택`);
+      b.setAttribute('aria-describedby', 'line-keyboard-help');
       return b;
     }
     function view(name) {
@@ -459,7 +486,7 @@ const TourReview = (() => {
     }, true);
     refresh();
     load();
-    return {lineButton, refresh, cancelSelection};
+    return {lineButton, refresh, cancelSelection, syncLineFocus};
   }
   return {init};
 })();
