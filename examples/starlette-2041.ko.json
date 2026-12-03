@@ -597,7 +597,7 @@
           "id": "denial-test",
           "title": "새 진입점 → 테스트 단언",
           "basis": "source",
-          "claim": "추가 테스트는 Response(404, \"foo\")를 만들어 send_denial_response를 호출하고 TestClient에서 상태와 바이트를 단언합니다. 소스의 단언이며 Starlette 테스트 실행 결과는 아닙니다.",
+          "claim": "추가 테스트는 Response(status_code=404, content=\"foo\")를 만들어 send_denial_response를 호출하고 TestClient에서 상태와 바이트를 단언합니다. 소스의 단언이며 Starlette 테스트 실행 결과는 아닙니다.",
           "from": {
             "path": "starlette/websockets.py",
             "side": "right",

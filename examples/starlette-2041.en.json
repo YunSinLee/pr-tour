@@ -597,7 +597,7 @@
           "id": "denial-test",
           "title": "New entry → test assertions",
           "basis": "source",
-          "claim": "The added test constructs Response(404, \"foo\"), calls send_denial_response and asserts the status and bytes exposed by TestClient. These are source assertions, not a report of running Starlette tests.",
+          "claim": "The added test constructs Response(status_code=404, content=\"foo\"), calls send_denial_response and asserts the status and bytes exposed by TestClient. These are source assertions, not a report of running Starlette tests.",
           "from": {
             "path": "starlette/websockets.py",
             "side": "right",

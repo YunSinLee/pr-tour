@@ -23,7 +23,7 @@ Real example: https://github.com/Kludex/starlette/pull/2041. Both EN/KO manifest
 | --- | --- | --- |
 | Denial method supplies the WebSocket scope and callbacks to response | websockets.py L207–213, especially L209 | Direct call expression; it does not resolve every possible Response subclass |
 | Base Response prefixes both event names only for websocket scope | responses.py L150–159, especially L151/154/159 | Direct branch and message construction; HTTP event strings remain unchanged in this branch, not an automatic behavior-preservation guarantee |
-| Added test calls denial with Response(404, foo) and asserts returned status/body | test_websockets.py L308–322 | Source assertions; Starlette's upstream test suite was not executed here |
+| Added test calls denial with Response(status_code=404, content=foo) and asserts returned status/body | test_websockets.py L308–322 | Source assertions; Starlette's upstream test suite was not executed here |
 | Existing HTTP endpoint invokes a handler result with self.scope | endpoints.py L16–47; HTTP assertion L18, dynamic getattr L39–41, call L47 | Direct existing call site in an unchanged file. Concrete handler response type remains dynamic/unresolved; the relationship to base Response is explicitly conditional/inferred |
 | Other affected components may exist | Group limits and unassigned diff list | State machine, TestClient changes, other callers, uncited dependencies and full test completeness are not analyzed by this purpose |
 
